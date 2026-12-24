@@ -43,7 +43,7 @@ La meta es **operación trivial en un VPS pequeño** que ya corre otras cosas.
 
 ### Lo que se descartó (y por qué)
 
-- **Rust (como mi otro proyecto, Dueo).** Es lo más ligero, pero para una app de
+- **Rust.** Es lo más ligero, pero para una app de
   este tamaño Go da casi el mismo footprint con mucho menos costo de cambio.
 - **Python/Flask, Bun/Node.** Funcionaban, pero 3–4× más RAM y una imagen mayor
   por un runtime que no aporta nada aquí.
@@ -235,8 +235,8 @@ imagen Docker.
 ## Decisiones diferidas (a propósito)
 
 - **Varios usuarios.** Es una herramienta personal; multiusuario implica
-  sesiones, aislamiento por usuario y canales por persona (Dueo ya lo resuelve
-  así, y se puede portar si hace falta).
+  aislamiento por usuario, canales por persona y una tabla de cuentas; no se
+  justifica mientras haya un solo usuario.
 - **Reintentos con backoff** de envíos fallidos (ver *at-most-once*).
 - **Respuestas desde Telegram** ("Sí, ya" / "en 1 h") con webhook del bot.
 - **Push del navegador** (service worker + Web Push).
