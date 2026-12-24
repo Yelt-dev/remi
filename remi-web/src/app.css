@@ -1,0 +1,213 @@
+/* Tokens: context/09_Design_System.md. Naive UI colors live in theme.ts. */
+:root {
+  --purple: #a855f7;
+  --purple-strong: #9333ea;
+  --purple-soft: #c084fc;
+  --yellow: #ffd43b;
+  --yellow-strong: #f6ac07;
+  --lavender: #e9d5ff;
+  --pink: #ff9db5;
+  --pink-strong: #fb7da1;
+  --ink: #410d44;
+
+  --bg: #f7f3ff;
+  --text: #40204f;
+  --text-muted: rgba(64, 32, 79, 0.65);
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-blur: blur(18px) saturate(150%);
+  --glass-solid: #ffffff;
+  /* Subtle: glass reads by its border and blur, not by a heavy shadow. */
+  --shadow: 0 1px 2px rgba(64, 32, 79, 0.04), 0 4px 16px rgba(168, 85, 247, 0.08);
+  --mask: rgba(247, 243, 255, 0.35);
+  --aurora: 0.32;
+  --bubble: rgba(233, 213, 255, 0.6);
+  --hover: rgba(233, 213, 255, 0.4);
+  --divider: rgba(168, 85, 247, 0.15);
+  --radius: 24px;
+  /* Spacing scale 4 · 8 · 12 · 16 · 20; --space is the page gutter, the gap
+     between cards and the padding inside cards and modals. */
+  --space: 20px;
+  --page-width: 1320px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #191426;
+  --text: #f1e4ff;
+  --text-muted: rgba(241, 228, 255, 0.65);
+  --glass-bg: rgba(37, 28, 58, 0.55);
+  --glass-border: rgba(241, 228, 255, 0.1);
+  --glass-solid: #221a35;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --mask: rgba(25, 20, 38, 0.45);
+  --aurora: 0.22;
+  /* Lavender washes out light text on dark: tint with purple instead. */
+  --bubble: rgba(168, 85, 247, 0.22);
+  --hover: rgba(168, 85, 247, 0.14);
+  --divider: rgba(241, 228, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Dosis', ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Aurora: fixed blurred blobs behind everything; content never sits directly on it. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -20vmax;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--aurora);
+  background:
+    radial-gradient(40vmax 40vmax at 15% 10%, var(--purple), transparent 70%),
+    radial-gradient(38vmax 38vmax at 90% 85%, var(--pink), transparent 70%),
+    radial-gradient(28vmax 28vmax at 55% 50%, var(--yellow), transparent 70%);
+  filter: blur(40px);
+  animation: aurora 60s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+  to {
+    transform: translate3d(4vmax, -3vmax, 0) rotate(8deg);
+  }
+}
+
+/* Glass surfaces: cards, the modal and Naive UI popovers (selects, pickers). */
+.glass,
+.n-card.glass,
+.n-card.n-modal,
+.n-popover,
+.n-base-select-menu,
+.n-date-panel,
+.n-time-picker-panel {
+  /* Prefixed first: the minifier merges both and keeps the last one. */
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.n-card.glass,
+.n-card.n-modal {
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .n-card.glass,
+  .n-card.n-modal {
+    background: var(--glass-solid) !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .n-modal-mask {
+    backdrop-filter: none;
+  }
+  .n-card.glass,
+  .n-card.n-modal {
+    background: var(--glass-solid) !important;
+    backdrop-filter: none;
+  }
+}
+
+/* Same padding on every side of cards and modals. Naive sets these inline. */
+.n-card {
+  --n-padding-top: var(--space) !important;
+  --n-padding-left: var(--space) !important;
+  --n-padding-bottom: var(--space) !important;
+}
+
+/* Card titles share one size and height, so every card's content starts at
+   the same distance from its top edge (the calendar's title row included). */
+.card-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 34px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+.n-card > .n-card-header {
+  padding-bottom: 16px !important;
+}
+
+/* Modal overlay: blur and tint with the background instead of Naive's black. */
+.n-modal-mask {
+  background: var(--mask) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --glass-blur: blur(11px) saturate(140%);
+    --radius: 20px;
+    --space: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unchecked chips get a soft fill so they read as tappable, not as plain text. */
+.n-tag--checkable:not(.n-tag--checked):not(.n-tag--disabled) {
+  background-color: var(--hover);
+}
+
+/* Kawaii press feedback for buttons and checkable chips. */
+.n-button,
+.n-tag--checkable {
+  transition: transform 150ms ease;
+}
+.n-button:not(.n-button--disabled):hover,
+.n-tag--checkable:hover {
+  transform: scale(1.03);
+}
+.n-button:not(.n-button--disabled):active,
+.n-tag--checkable:active {
+  transform: scale(0.97);
+}
+
+/* Icon + text inside radio buttons and other plain labels. */
+.with-icon {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Icon + text inside buttons. */
+.n-button .n-button__content {
+  gap: 6px;
+}

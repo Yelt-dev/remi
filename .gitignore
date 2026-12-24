@@ -1,0 +1,30 @@
+# === Remi (remi-server + remi-web) ===
+
+# --- Private context (symlink to project-contexts) — NEVER commit ---
+context
+
+# --- Local secrets (Telegram token, SMTP, CallMeBot) — NEVER commit ---
+.env
+.env.*
+!.env.example
+
+# --- Local database ---
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# --- Go ---
+remi-server/remi
+
+# --- Web build (embedded into the binary at compile time) ---
+remi-server/web/*
+!remi-server/web/.gitkeep
+
+# --- Node ---
+node_modules/
+*.timestamp-*
+
+# --- OS ---
+.DS_Store
+Thumbs.db

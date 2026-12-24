@@ -1,0 +1,18 @@
+services:
+  remi:
+    build: .
+    image: remi:local
+    container_name: remi
+    restart: unless-stopped
+    env_file: .env
+    # Only reachable from the host: put Caddy (or another proxy) in front for HTTPS.
+    # For LAN access without a proxy, use "8000:8000" instead.
+    ports:
+      - "127.0.0.1:8000:8000"
+    # Named volume, not ./data: the container runs as a non-root user and a
+    # bind-mounted host folder would be created by Docker as root (not writable).
+    volumes:
+      - remi-data:/data
+
+volumes:
+  remi-data:

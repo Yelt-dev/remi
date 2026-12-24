@@ -1,0 +1,12 @@
+.git
+.github
+context
+docs
+.env
+.env.*
+!.env.example
+data
+**/node_modules
+remi-server/web/*
+**/*.db*
+**/.DS_Store
