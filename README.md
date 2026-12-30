@@ -44,7 +44,7 @@ el canal donde ya estás, a la hora que toca.
   Calcula la edad en cumpleaños y los años en aniversarios.
 - **Canales** — Telegram (chat, grupo o un tema del grupo), email (SMTP) y
   WhatsApp (CallMeBot), por recordatorio.
-- **Web kawaii** — calendario mensual (los días llenos abren la lista completa),
+- **Web** — calendario mensual (los días llenos abren la lista completa),
   panel de hoy con el estado de cada envío, paneles laterales que se contraen
   para dar todo el ancho al calendario, modo claro y oscuro, glassmorphism.
   Pensada también para el celular.

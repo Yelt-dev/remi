@@ -187,7 +187,7 @@ body::before {
   background-color: var(--hover);
 }
 
-/* Kawaii press feedback for buttons and checkable chips. */
+/* Press feedback for buttons and checkable chips. */
 .n-button,
 .n-tag--checkable {
   transition: transform 150ms ease;

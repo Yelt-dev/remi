@@ -150,7 +150,7 @@ agregar un tipo no toca el front.
 
 ## Frontend: decisiones de UI
 
-- **Kawaii + glassmorphism, claro y oscuro.** Tokens en `app.css` y overrides de
+- **Glassmorphism, claro y oscuro.** Tokens en `app.css` y overrides de
   Naive en `theme.ts`, ambos desde el design system del proyecto.
 - **Contraste AA medido, no supuesto.** El morado de marca `#A855F7` con texto
   blanco da 3,96:1; en claro los botones usan `#9333EA` (5,38:1) y en oscuro el
