@@ -58,9 +58,12 @@ el canal donde ya estás, a la hora que toca.
     <td><img src="docs/screenshots/oscuro.png" alt="Modo oscuro con los paneles laterales contraídos" /></td>
     <td width="28%"><img src="docs/screenshots/movil.png" alt="En el celular" /></td>
   </tr>
+</table>
+
+<table>
   <tr>
-    <td><img src="docs/screenshots/formulario.png" alt="Formulario con vista previa" /></td>
-    <td width="28%"><img src="docs/screenshots/login.png" alt="Pantalla de login" /></td>
+    <td width="50%"><img src="docs/screenshots/formulario.png" alt="Formulario con vista previa" /></td>
+    <td width="50%"><img src="docs/screenshots/login.png" alt="Pantalla de login" /></td>
   </tr>
 </table>
 
