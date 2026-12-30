@@ -200,3 +200,19 @@ func TestRedactHidesSecrets(t *testing.T) {
 		t.Fatalf("token leaked: %q", got)
 	}
 }
+
+func TestFromAddressAddsDisplayName(t *testing.T) {
+	cases := []struct{ raw, header, address string }{
+		{"alex@example.com", `"Remi" <alex@example.com>`, "alex@example.com"},
+		{"Recordatorios <alex@example.com>", `"Recordatorios" <alex@example.com>`, "alex@example.com"},
+	}
+	for _, c := range cases {
+		header, address, err := fromAddress(c.raw)
+		if err != nil || header != c.header || address != c.address {
+			t.Errorf("fromAddress(%q) = %q, %q, %v", c.raw, header, address, err)
+		}
+	}
+	if _, _, err := fromAddress("no es un correo"); err == nil {
+		t.Error("want an error for an invalid address")
+	}
+}

@@ -9,6 +9,7 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"net/mail"
 	"net/smtp"
 	"net/url"
 	"os"
@@ -86,11 +87,28 @@ func sendWhatsApp(text, _ string) error {
 	return checkResponse(httpClient.Get("https://api.callmebot.com/whatsapp.php?" + q.Encode()))
 }
 
+// fromAddress splits REMI_SMTP_FROM into the From header, which carries a display
+// name ("Remi" unless one is given, as in "Name <addr>"), and the bare address
+// the SMTP envelope needs.
+func fromAddress(raw string) (header, address string, err error) {
+	a, err := mail.ParseAddress(raw)
+	if err != nil {
+		return "", "", errors.New("REMI_SMTP_FROM inválido")
+	}
+	if a.Name == "" {
+		a.Name = "Remi"
+	}
+	return a.String(), a.Address, nil
+}
+
 func sendEmail(text, subject string) error {
 	host, port := os.Getenv("REMI_SMTP_HOST"), env("REMI_SMTP_PORT", "587")
 	user, to := os.Getenv("REMI_SMTP_USER"), os.Getenv("REMI_EMAIL_TO")
-	from := env("REMI_SMTP_FROM", user)
-	msg := "From: " + from + "\r\nTo: " + to + "\r\nSubject: " + mime.QEncoding.Encode("utf-8", subject) +
+	header, from, err := fromAddress(env("REMI_SMTP_FROM", user))
+	if err != nil {
+		return err
+	}
+	msg := "From: " + header + "\r\nTo: " + to + "\r\nSubject: " + mime.QEncoding.Encode("utf-8", subject) +
 		"\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\n" + text
 	auth := smtp.PlainAuth("", user, os.Getenv("REMI_SMTP_PASS"), host)
 	addr := net.JoinHostPort(host, port)
