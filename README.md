@@ -42,9 +42,12 @@ el canal donde ya estás, a la hora que toca.
   avisar solo) y **varias horas** por recordatorio.
 - **Avisos anticipados** — "mañana", "en 7 días" para pagos y fechas especiales.
   Calcula la edad en cumpleaños y los años en aniversarios.
-- **Canales** — Telegram, email (SMTP) y WhatsApp (CallMeBot), por recordatorio.
-- **Web kawaii** — calendario mensual, panel de hoy con el estado de cada envío,
-  modo claro y oscuro, glassmorphism. Pensada también para el celular.
+- **Canales** — Telegram (chat, grupo o un tema del grupo), email (SMTP) y
+  WhatsApp (CallMeBot), por recordatorio.
+- **Web kawaii** — calendario mensual (los días llenos abren la lista completa),
+  panel de hoy con el estado de cada envío, paneles laterales que se contraen
+  para dar todo el ancho al calendario, modo claro y oscuro, glassmorphism.
+  Pensada también para el celular.
 - **Entrega exactamente una vez** — si el servidor se reinicia, nada se duplica;
   si estuvo apagado, lo atrasado sale hasta 1 h tarde.
 - **Autoalojado y ligero** — un binario estático, SQLite en un archivo,
@@ -52,7 +55,7 @@ el canal donde ya estás, a la hora que toca.
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/oscuro.png" alt="Modo oscuro" /></td>
+    <td><img src="docs/screenshots/oscuro.png" alt="Modo oscuro con los paneles laterales contraídos" /></td>
     <td width="28%"><img src="docs/screenshots/movil.png" alt="En el celular" /></td>
   </tr>
   <tr>
@@ -92,7 +95,8 @@ principal tiene valor; el resto de canales simplemente no aparece como disponibl
 |---|---|
 | `TZ` | Zona horaria de las horas de los recordatorios (p. ej. `America/Mexico_City`) |
 | `REMI_PASSWORD` | Contraseña de la pantalla de login. Sin ella la web queda abierta (solo para local) |
-| `REMI_TELEGRAM_BOT_TOKEN`, `REMI_TELEGRAM_CHAT_ID` | Telegram: bot de @BotFather y tu chat |
+| `REMI_TELEGRAM_BOT_TOKEN`, `REMI_TELEGRAM_CHAT_ID` | Telegram: bot de @BotFather y tu chat (o grupo) |
+| `REMI_TELEGRAM_THREAD_ID` | Opcional: tema del grupo donde publicar |
 | `REMI_SMTP_HOST`, `REMI_SMTP_PORT`, `REMI_SMTP_USER`, `REMI_SMTP_PASS`, `REMI_SMTP_FROM`, `REMI_EMAIL_TO` | Email. 587 = STARTTLS, 465 = TLS directo |
 | `REMI_CALLMEBOT_PHONE`, `REMI_CALLMEBOT_APIKEY` | WhatsApp vía [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/) |
 | `REMI_PORT`, `REMI_DB_PATH` | Puerto (8000) y ruta de la base (`/data/remi.db` en Docker) |

@@ -1,6 +1,19 @@
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
 import { api } from './api'
 import type { Config, Reminder, Session, TodayItem } from './types'
+
+type Panels = { today: boolean; list: boolean }
+const PANELS_KEY = 'remi.collapsed'
+
+// Collapsed side cards are a per-browser convenience: storage may be blocked,
+// and then they simply start expanded.
+function loadPanels(): Panels {
+  try {
+    return { today: false, list: false, ...JSON.parse(localStorage.getItem(PANELS_KEY) ?? '{}') }
+  } catch {
+    return { today: false, list: false }
+  }
+}
 
 // A tiny shared store: the app has one screen and a handful of lists, so a
 // reactive object is enough (no Pinia).
@@ -13,7 +26,20 @@ export const store = reactive({
   version: 0,
   editor: { show: false, id: null as number | null, date: null as string | null },
   settingsOpen: false,
+  /** Side cards folded into their corner button. */
+  collapsed: loadPanels(),
 })
+
+watch(
+  () => ({ ...store.collapsed }),
+  (v) => {
+    try {
+      localStorage.setItem(PANELS_KEY, JSON.stringify(v))
+    } catch {
+      // storage unavailable: the state just doesn't survive a reload
+    }
+  },
+)
 
 export async function logout() {
   await api.logout()
@@ -35,4 +61,7 @@ export function openEditor(id: number | null = null, date: string | null = null)
   store.editor = { show: true, id, date }
 }
 
-export const kindOf = (id: string) => store.config?.kinds.find((k) => k.id === id)
+/** "viernes, 26 de diciembre": the "Hoy" card title and its collapsed tooltip. */
+export const todayTitle = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
+
+export const kindOf =(id: string) => store.config?.kinds.find((k) => k.id === id)

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { NCalendar, NCard } from 'naive-ui'
+import { NCalendar, NCard, NPopover } from 'naive-ui'
 import { api } from '../api'
 import { isoDate } from '../format'
 import { KIND_ICON } from '../icons'
 import { openEditor, store } from '../store'
 import type { CalendarEvent } from '../types'
+import KindIcon from './KindIcon.vue'
 
 const MAX_CHIPS = 3
 const now = new Date()
@@ -29,6 +30,16 @@ async function load() {
 watch([panel, () => store.version], () => load().catch(() => {}), { immediate: true })
 
 const key = (y: number, m: number, d: number) => isoDate(new Date(y, m - 1, d))
+
+// "+N" opens the whole day in a popover; only one day is open at a time.
+const open = ref<string | null>(null)
+const dayTitle = (y: number, m: number, d: number) =>
+  new Date(y, m - 1, d).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
+
+function pick(id: number) {
+  open.value = null
+  openEditor(id)
+}
 </script>
 
 <template>
@@ -44,7 +55,7 @@ const key = (y: number, m: number, d: number) => isoDate(new Date(y, m - 1, d))
             v-for="e in (byDay.get(key(year, month, date)) ?? []).slice(0, MAX_CHIPS)"
             :key="e.id"
             type="button"
-            class="chip"
+            class="chip pop"
             :class="{ paused: !e.active }"
             :style="{ '--c': e.color }"
             :title="`${e.title} · ${e.times.join(', ')}`"
@@ -52,9 +63,31 @@ const key = (y: number, m: number, d: number) => isoDate(new Date(y, m - 1, d))
           >
             <component :is="KIND_ICON[e.kind] ?? KIND_ICON.otro" class="icon" weight="duotone" :size="14" /><span class="label">{{ e.title }}</span>
           </button>
-          <span v-if="(byDay.get(key(year, month, date))?.length ?? 0) > MAX_CHIPS" class="more muted">
-            +{{ (byDay.get(key(year, month, date))?.length ?? 0) - MAX_CHIPS }}
-          </span>
+          <n-popover
+            v-if="(byDay.get(key(year, month, date))?.length ?? 0) > MAX_CHIPS"
+            trigger="click"
+            placement="bottom"
+            :show="open === key(year, month, date)"
+            @update:show="(v: boolean) => (open = v ? key(year, month, date) : null)"
+          >
+            <template #trigger>
+              <button type="button" class="more" @click.stop>
+                +{{ (byDay.get(key(year, month, date))?.length ?? 0) - MAX_CHIPS }}
+              </button>
+            </template>
+            <div class="day-list">
+              <p class="day-title">{{ dayTitle(year, month, date) }}</p>
+              <ul>
+                <li v-for="(e, i) in byDay.get(key(year, month, date))" :key="e.id" class="rise" :style="{ '--i': Math.min(i, 8) }">
+                  <button type="button" class="day-item" :class="{ paused: !e.active }" @click="pick(e.id)">
+                    <KindIcon :kind="e.kind" :size="28" />
+                    <span class="name">{{ e.title }}</span>
+                    <span class="muted times">{{ e.times.join(' · ') }}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </n-popover>
         </div>
       </template>
     </n-calendar>
@@ -83,9 +116,32 @@ const key = (y: number, m: number, d: number) => isoDate(new Date(y, m - 1, d))
   overflow: hidden;
 }
 .calendar :deep(.n-calendar-cell) {
+  position: relative;
+  isolation: isolate; /* keeps the today tint (z-index -1) inside the cell */
   min-height: 108px;
   height: auto;
   background: transparent;
+}
+/* Naive marks the selected day with a bottom bar and today with a filled
+   circle: two languages. Keep the circle, tint today's cell, and show the
+   selection as a rounded ring like the rest of the UI. */
+.calendar :deep(.n-calendar-cell__bar) {
+  display: none;
+}
+.calendar :deep(.n-calendar-cell--current)::before,
+.calendar :deep(.n-calendar-cell--selected)::after {
+  position: absolute;
+  inset: 2px;
+  border-radius: 14px;
+  content: '';
+  pointer-events: none;
+}
+.calendar :deep(.n-calendar-cell--current)::before {
+  z-index: -1;
+  background: color-mix(in srgb, var(--purple) 10%, transparent);
+}
+.calendar :deep(.n-calendar-cell--selected)::after {
+  border: 2px solid var(--purple-soft);
 }
 .chips {
   display: grid;
@@ -99,8 +155,7 @@ const key = (y: number, m: number, d: number) => isoDate(new Date(y, m - 1, d))
   width: 100%;
   min-width: 0;
   padding: 2px 8px;
-  border: 0;
-  border-left: 3px solid var(--c);
+  border: 1px solid var(--c);
   border-radius: 999px;
   background: color-mix(in srgb, var(--c) 22%, transparent);
   color: var(--text);
@@ -126,7 +181,66 @@ const key = (y: number, m: number, d: number) => isoDate(new Date(y, m - 1, d))
   white-space: nowrap;
 }
 .more {
-  padding-left: 8px;
+  justify-self: start;
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.more:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+/* The popover lists every reminder of the day; a long day scrolls. */
+.day-list {
+  width: min(300px, calc(100vw - 2 * var(--space)));
+}
+.day-title {
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+.day-title::first-letter {
+  text-transform: uppercase;
+}
+.day-list ul {
+  display: grid;
+  gap: 2px;
+  max-height: 320px;
+  margin: 0 -8px;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.day-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.day-item:hover {
+  background: var(--hover);
+}
+.day-item.paused {
+  opacity: 0.45;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+}
+.times {
+  flex: none;
   font-size: 12px;
 }
 @media (max-width: 640px) {
@@ -136,10 +250,12 @@ const key = (y: number, m: number, d: number) => isoDate(new Date(y, m - 1, d))
   }
   /* Weekday names don't fit in a phone-width cell: keep just the initial. */
   .calendar :deep(.n-calendar-date__day) {
-    width: 1ch;
-    overflow: hidden;
-    text-transform: uppercase;
+    display: inline-block;
+    font-size: 0;
+  }
+  .calendar :deep(.n-calendar-date__day)::first-letter {
     font-size: 12px;
+    text-transform: uppercase;
   }
   /* Phones: keep only the icon so the grid stays readable. */
   .label {
@@ -148,7 +264,6 @@ const key = (y: number, m: number, d: number) => isoDate(new Date(y, m - 1, d))
   .chip {
     justify-content: center;
     padding: 1px;
-    border-left-width: 0;
   }
 }
 </style>

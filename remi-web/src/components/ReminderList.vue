@@ -5,6 +5,7 @@ import { api } from '../api'
 import { summary } from '../format'
 import { kindOf, openEditor, refresh, store } from '../store'
 import type { Reminder } from '../types'
+import CollapseButton from './CollapseButton.vue'
 import KindIcon from './KindIcon.vue'
 
 const message = useMessage()
@@ -34,8 +35,17 @@ async function toggle(r: Reminder, active: boolean) {
         <span v-if="store.reminders.length" class="muted count">{{ store.reminders.length }}</span>
       </h2>
     </template>
+    <template #header-extra>
+      <CollapseButton @collapse="store.collapsed.list = true" />
+    </template>
     <ul v-if="store.reminders.length" class="list">
-      <li v-for="r in store.reminders" :key="r.id" :class="{ paused: !r.active }">
+      <li
+        v-for="(r, i) in store.reminders"
+        :key="r.id"
+        class="rise"
+        :class="{ paused: !r.active }"
+        :style="{ '--i': Math.min(i, 8) + 3 }"
+      >
         <button type="button" class="item" @click="openEditor(r.id)">
           <KindIcon :kind="r.kind" />
           <span class="text">
@@ -46,7 +56,7 @@ async function toggle(r: Reminder, active: boolean) {
         <n-switch class="switch" :value="r.active" :aria-label="r.active ? 'Pausar' : 'Activar'" @update:value="(v: boolean) => toggle(r, v)" />
       </li>
     </ul>
-    <div v-else class="empty">
+    <div v-else class="empty rise" style="--i: 2">
       <p class="muted">Aún no tienes recordatorios</p>
       <n-button type="primary" round @click="openEditor()">
         <template #icon><PhPlus weight="bold" /></template>

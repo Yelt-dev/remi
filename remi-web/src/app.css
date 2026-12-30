@@ -167,7 +167,8 @@ body::before {
 
 @media (prefers-reduced-motion: reduce) {
   *,
-  *::before {
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -210,4 +211,32 @@ body::before {
 /* Icon + text inside buttons. */
 .n-button .n-button__content {
   gap: 6px;
+}
+
+/* Entrance: things rise into place, staggered by --i (0, 1, 2…). Each list
+   caps --i so a long list doesn't keep the last rows waiting. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.rise {
+  animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.pop {
+  animation: pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }

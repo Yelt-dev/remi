@@ -31,7 +31,7 @@ async function submit() {
 
 <template>
   <main class="login">
-    <n-card class="glass card" :bordered="false">
+    <n-card class="glass card rise" :bordered="false">
       <form class="form" @submit.prevent="submit">
         <img src="/logo-192.png" alt="" width="96" height="96" />
         <div class="title">

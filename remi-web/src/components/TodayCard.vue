@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { NCard, NTag } from 'naive-ui'
-import { openEditor, store } from '../store'
+import { openEditor, store, todayTitle as title } from '../store'
+import CollapseButton from './CollapseButton.vue'
 import KindIcon from './KindIcon.vue'
 import type { TodayItem } from '../types'
-
-const title = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
 
 type TagType = 'success' | 'error' | 'default' | 'warning'
 
@@ -33,15 +32,24 @@ function status(t: TodayItem): { label: string; type: TagType } {
         <span class="muted date">{{ title }}</span>
       </h2>
     </template>
+    <template #header-extra>
+      <CollapseButton @collapse="store.collapsed.today = true" />
+    </template>
     <ul v-if="store.today.length" class="list">
-      <li v-for="t in store.today" :key="`${t.id}-${t.time}`" @click="openEditor(t.id)">
+      <li
+        v-for="(t, i) in store.today"
+        :key="`${t.id}-${t.time}`"
+        class="rise"
+        :style="{ '--i': Math.min(i, 8) + 2 }"
+        @click="openEditor(t.id)"
+      >
         <span class="time tnum">{{ t.time }}</span>
         <KindIcon :kind="t.kind" />
         <span class="msg">{{ t.message.replace(t.emoji, '').trim() }}</span>
         <n-tag class="tag" size="small" round :bordered="false" :type="status(t).type">{{ status(t).label }}</n-tag>
       </li>
     </ul>
-    <div v-else class="empty">
+    <div v-else class="empty rise" style="--i: 2">
       <img src="/logo-192.png" alt="" width="120" height="120" />
       <p class="muted">Nada para hoy</p>
     </div>

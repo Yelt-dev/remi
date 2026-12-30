@@ -56,6 +56,7 @@ const pending = computed(() => store.today.some((t) => t.status === 'pending'))
   position: sticky;
   top: 0;
   z-index: 10;
+  animation: drop 360ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   background: var(--glass-bg);
   border-bottom: 1px solid var(--glass-border);
   box-shadow: var(--shadow);
