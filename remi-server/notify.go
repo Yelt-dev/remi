@@ -74,6 +74,10 @@ func checkResponse(resp *http.Response, err error) error {
 func sendTelegram(text, _ string) error {
 	endpoint := "https://api.telegram.org/bot" + os.Getenv("REMI_TELEGRAM_BOT_TOKEN") + "/sendMessage"
 	form := url.Values{"chat_id": {os.Getenv("REMI_TELEGRAM_CHAT_ID")}, "text": {text}}
+	// In a group with topics, post into Remi's topic instead of "General".
+	if thread := os.Getenv("REMI_TELEGRAM_THREAD_ID"); thread != "" {
+		form.Set("message_thread_id", thread)
+	}
 	return checkResponse(httpClient.PostForm(endpoint, form))
 }
 
